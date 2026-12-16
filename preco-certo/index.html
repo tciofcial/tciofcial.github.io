@@ -144,18 +144,16 @@ f.addEventListener('submit',async e=>{
   for(const id of req){ if(!document.getElementById(id).value.trim()){ erro.textContent='Preencha os campos com *.'; erro.style.display='block'; return; } }
   if(document.getElementById('zap').value.replace(/\D/g,'').length<10){ erro.textContent='Confira o número de WhatsApp com DDD.'; erro.style.display='block'; return; }
   if(!document.getElementById('ok').checked){ erro.textContent='Marque a autorização para continuar.'; erro.style.display='block'; return; }
-  btn.disabled=true; btn.textContent='Enviando...';
-  const d=Object.fromEntries(new FormData(f).entries());
-  d._subject='Nova loja na lista de espera: '+d['Loja']; d._template='table'; d._captcha='false';
-  try{
-    const r=await fetch('https://formsubmit.co/ajax/tcioficial81@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
-    if(!r.ok) throw 0;
-    [...f.children].forEach(c=>{ if(c.id!=='ok-msg') c.style.display='none'; });
-    document.getElementById('ok-msg').style.display='block';
-  }catch(_){
-    btn.disabled=false; btn.textContent='Quero minha loja no Preço Certo';
-    erro.textContent='Não deu para enviar agora. Tente de novo ou mande e-mail para tcioficial81@gmail.com.'; erro.style.display='block';
-  }
+  if(document.querySelector('[name=_honey]').value) return;
+  const d=Object.fromEntries(new FormData(f).entries()); delete d._honey;
+  const linhas=Object.entries(d).filter(([k,v])=>v&&v!=='on').map(([k,v])=>'• '+k+': '+v).join('\n');
+  const msg='Olá! Quero minha loja na lista de espera do Preço Certo Caruaru.\n\n'+linhas;
+  const url='https://wa.me/5581996310284?text='+encodeURIComponent(msg);
+  [...f.children].forEach(c=>{ if(c.id!=='ok-msg') c.style.display='none'; });
+  const ok=document.getElementById('ok-msg');
+  ok.innerHTML='<b>Último passo: envie a mensagem no WhatsApp.</b><br>Abrimos o WhatsApp com seus dados prontos. É só tocar em <b>enviar</b> para garantir sua vaga. Se não abriu, <a href="'+url+'" target="_blank">toque aqui</a>.';
+  ok.style.display='block';
+  window.location.href=url;
 });
 </script>
 </body>
